@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>טריוויית האינדוקציה — סבב בזק 60 שניות</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(245, 158, 11, 0.22), transparent 38%),
+        radial-gradient(circle at 86% 10%, rgba(251, 146, 60, 0.16), transparent 36%),
+        radial-gradient(circle at 50% 94%, rgba(34, 211, 238, 0.13), transparent 42%),
+        #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(19, 28, 49, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    /* בידוד מוחלט של ביטויים מתמטיים בתוך RTL */
+    .math {
+      display: inline-block;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Cambria Math', 'Times New Roman', ui-serif, serif;
+      font-size: 1.06em;
+      font-weight: 700;
+      padding: 0 2px;
+      white-space: normal;
+    }
+    .math sup {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: super;
+    }
+    .math sub {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: sub;
+    }
+
+    /* שברים אנכיים נקיים ב-CSS */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 0.92em;
+    }
+    .frac > .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .frac > .den {
+      padding: 1px 4px 0;
+    }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: screenEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.34s ease-in-out;
+    }
+
+    @keyframes blitzGlow {
+      0%, 100% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.4), 0 0 42px rgba(251, 146, 60, 0.22); }
+      50% { box-shadow: 0 0 36px rgba(245, 158, 11, 0.68), 0 0 60px rgba(251, 146, 60, 0.4); }
+    }
+    .btn-blitz-glow {
+      animation: blitzGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes bonusPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.75); }
+      22% { opacity: 1; transform: translateY(-6px) scale(1.18); }
+      75% { opacity: 1; transform: translateY(-20px) scale(1); }
+      100% { opacity: 0; transform: translateY(-32px) scale(0.9); }
+    }
+    .animate-bonus-pop {
+      animation: bonusPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes clockDanger {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    .clock-danger {
+      animation: clockDanger 0.9s infinite;
+    }
+
+    .credit-footer {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+      padding: 18px 16px 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- קנבס קונפטי -->
+  <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-50 w-full h-full hidden"></canvas>
+
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- ===================== מסך 1: פתיחה ===================== -->
+    <section id="screen-start" class="flex-1 flex flex-col justify-center animate-enter">
+      <!-- סרגל כותרת נקי ועצמאי -->
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/50 text-xs font-extrabold text-amber-300">
+          <span>⚡</span> סבב בזק 60 שניות
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="Game.openLeaderboardModal()"
+            class="px-3 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-extrabold transition flex items-center gap-1.5">
+            <span>🏆</span> לוח שיאים
+          </button>
+          <button type="button" onclick="Sound.toggle()" aria-label="הפעל או השתק צלילים"
+            class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 flex items-center justify-center transition">
+            <span class="mute-icon text-lg">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <!-- כרטיס הזנת שם השחקן/ית — בראש המסך הפתיחה מעל כפתור ההתחלה וההגדרות -->
+        <div class="mb-5 bg-gradient-to-l from-amber-950/65 via-slate-900/95 to-orange-950/65 border border-amber-400/50 rounded-2xl p-4 sm:p-5 shadow-lg">
+          <label for="player-name-input" class="flex items-center gap-2 text-sm sm:text-base font-black text-white mb-2.5">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+            </span>
+            שם השחקן/ית:
+          </label>
+          <div class="relative flex items-center">
+            <input
+              id="player-name-input"
+              type="text"
+              maxlength="24"
+              dir="rtl"
+              placeholder="הקלידו את שמכם (אופציונלי)..."
+              autocomplete="name"
+              class="w-full pr-4 pl-11 py-3.5 rounded-xl bg-slate-950/90 border-2 border-amber-400/50 text-white placeholder-slate-400 font-extrabold text-base sm:text-lg focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 transition"
+            />
+            <button
+              id="clear-name-btn"
+              type="button"
+              onclick="Game.clearPlayerName()"
+              aria-label="נקה שם"
+              class="hidden absolute left-3 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-base font-black transition"
+            >×</button>
+          </div>
+        </div>
+
+        <!-- כותרת + תמצית חוקים -->
+        <div class="text-center mb-5">
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-l from-amber-300 via-orange-400 to-cyan-300 mb-3">
+            טריוויית האינדוקציה — סבב בזק 60 שניות
+          </h1>
+          <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-extrabold">
+            <span class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-amber-300">⏱️ 60 שניות כולל</span>
+            <span class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-orange-300">🔥 בונוס רצף מהיר</span>
+            <span class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-cyan-300">♾️ שאלות מתחלפות ברצף</span>
+            <span class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-emerald-300">🛡️ 3 גלגלי בזק</span>
+          </div>
+        </div>
+
+        <!-- סינון רמת קושי -->
+        <div class="mb-4">
+          <div class="text-xs font-extrabold text-slate-300 mb-2">סינון רמת קושי:</div>
+          <div id="diff-filter-row" class="grid grid-cols-4 gap-2">
+            <button type="button" data-diff="all" onclick="Game.setDiffFilter('all')" class="diff-pill py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition bg-amber-500/20 border-amber-400 text-amber-200">כל הרמות</button>
+            <button type="button" data-diff="קל" onclick="Game.setDiffFilter('קל')" class="diff-pill py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">קל</button>
+            <button type="button" data-diff="בינוני" onclick="Game.setDiffFilter('בינוני')" class="diff-pill py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">בינוני</button>
+            <button type="button" data-diff="מתקדם" onclick="Game.setDiffFilter('מתקדם')" class="diff-pill py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">מתקדם</button>
+          </div>
+        </div>
+
+        <!-- מתגי הגדרות -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900/65 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 mb-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-200 leading-snug">בונוס זמן על רצף <span class="text-amber-300">(+3 ש׳ כל 3 נכונות)</span></span>
+            <button id="bonus-toggle-btn" type="button" onclick="Game.toggleStreakBonus()" aria-label="הפעל או כבה בונוס זמן"
+              class="relative w-12 h-7 rounded-full bg-emerald-500 transition-colors p-1 shrink-0">
+              <span id="bonus-toggle-knob" class="block w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 border-t sm:border-t-0 sm:border-r pt-2.5 sm:pt-0 sm:pr-3 border-slate-700/70">
+            <span class="text-xs font-extrabold text-slate-200">צלילים (Web Audio)</span>
+            <button id="sound-toggle-btn" type="button" onclick="Sound.toggle()" aria-label="הפעל או כבה צלילים"
+              class="relative w-12 h-7 rounded-full bg-emerald-500 transition-colors p-1 shrink-0">
+              <span id="sound-toggle-knob" class="block w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- כפתור התחלה -->
+        <button type="button" onclick="Game.start()"
+          class="btn-blitz-glow w-full py-4 rounded-2xl bg-gradient-to-l from-amber-400 via-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-lg sm:text-xl tracking-tight transition active:scale-[0.99] mb-5">
+          ⚡ התחל סבב בזק!
+        </button>
+
+        <!-- לוח שיאים -->
+        <div id="start-leaderboard-wrap" class="pt-4 border-t border-slate-700/70"></div>
+      </div>
+    </section>
+
+    <!-- ===================== מסך 2: משחק בזק פעיל ===================== -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col">
+      <!-- סרגל HUD קומפקטי ודינמי -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 mb-4 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="Game.quitToStart()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-extrabold transition">
+              יציאה לתפריט
+            </button>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold max-w-[160px]">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+              <span id="hud-player-name" class="truncate">שחקן/ית</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-xs font-extrabold">
+              נענו: <span id="hud-answered" class="text-white">0</span>
+            </span>
+          </div>
+
+          <!-- שעון הבזק המרכזי -->
+          <div class="relative flex items-center justify-center">
+            <div id="blitz-clock-wrap" class="px-5 py-1.5 rounded-2xl bg-slate-950 border-2 border-amber-400/70 text-amber-300 font-black text-2xl sm:text-3xl tracking-tight tabular-nums min-w-[100px] text-center transition-colors">
+              ⏱ <span id="blitz-clock">60</span>
+            </div>
+            <div id="bonus-pop-layer" class="pointer-events-none absolute -top-2 -left-4 z-20"></div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="hud-streak" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/60 text-orange-300 text-xs font-black">
+              🔥 <span id="hud-streak-val">x0</span>
+            </div>
+            <div class="px-3 py-1 rounded-full bg-slate-950 border border-slate-700 text-sm font-black text-white">
+              <span class="text-amber-400">★</span> <span id="hud-score">0</span>
+            </div>
+            <button type="button" onclick="Sound.toggle()" aria-label="הפעל או השתק צלילים"
+              class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 flex items-center justify-center transition">
+              <span class="mute-icon text-sm">🔊</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- פס זמן גרדיאנט מתכווץ -->
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="blitz-timer-bar" class="h-full bg-gradient-to-l from-cyan-400 via-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- כרטיס השאלה -->
+      <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-7 shadow-2xl mb-4 animate-enter">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="q-category-badge" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-extrabold">בסיס ומבנה</span>
+            <span id="q-diff-badge" class="px-3 py-1 rounded-full text-xs font-extrabold">קל</span>
+            <span id="q-bank-id-badge" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-extrabold">שאלה 1</span>
+          </div>
+
+          <!-- 3 גלגלי בזק (שימוש אחד לכל אחד) -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="ll-5050" type="button" onclick="Game.use5050()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-500/20 border border-slate-600 hover:border-cyan-400 text-cyan-300 text-xs font-extrabold transition disabled:opacity-35 disabled:pointer-events-none">
+              50/50
+            </button>
+            <button id="ll-time" type="button" onclick="Game.useExtraTime()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-600 hover:border-emerald-400 text-emerald-300 text-xs font-extrabold transition disabled:opacity-35 disabled:pointer-events-none">
+              +10 שניות
+            </button>
+            <button id="ll-skip" type="button" onclick="Game.useSkip()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-600 hover:border-amber-400 text-amber-300 text-xs font-extrabold transition disabled:opacity-35 disabled:pointer-events-none">
+              דלג
+            </button>
+          </div>
+        </div>
+
+        <h2 id="q-text" class="text-lg sm:text-2xl font-extrabold text-white leading-relaxed mb-5"></h2>
+
+        <!-- 4 אפשרויות תשובה -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- פס משוב מהיר (ניתן ללחיצה לדילוג מיידי לשאלה הבאה) -->
+        <button id="feedback-bar" type="button" onclick="Game.advanceNow()"
+          class="hidden w-full mt-4 p-3.5 rounded-2xl border text-right font-extrabold text-sm sm:text-base transition cursor-pointer animate-enter"></button>
+      </div>
+
+      <div class="text-center text-[11px] font-semibold text-slate-500 mt-auto pb-2">
+        קיצורי מקלדת: <span class="math" dir="ltr">1–4</span> לבחירת תשובה • <span class="math" dir="ltr">Enter / Space</span> לשאלה הבאה
+      </div>
+    </section>
+
+    <!-- ===================== מסך 3: סיכום (ללא שדה עריכת שם!) ===================== -->
+    <section id="screen-summary" class="hidden flex-1 flex flex-col justify-center animate-enter">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 shadow-2xl">
+        <div class="text-center mb-6">
+          <div id="summary-emoji" class="text-5xl mb-2">⚡</div>
+          <h2 id="summary-greeting" class="text-2xl sm:text-4xl font-black text-white mb-2"></h2>
+          <div id="summary-rank" class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-extrabold text-sm"></div>
+        </div>
+
+        <!-- כרטיסי מדדים -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-7">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-center">
+            <div id="sum-score" class="text-2xl font-black text-amber-400">0</div>
+            <div class="text-[11px] font-bold text-slate-400">ניקוד סופי</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-center">
+            <div id="sum-correct" class="text-2xl font-black text-cyan-400">0/0</div>
+            <div class="text-[11px] font-bold text-slate-400">נכונות / נענו</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-center">
+            <div id="sum-accuracy" class="text-2xl font-black text-emerald-400">0%</div>
+            <div class="text-[11px] font-bold text-slate-400">אחוז דיוק</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-center">
+            <div id="sum-streak" class="text-2xl font-black text-orange-400">0</div>
+            <div class="text-[11px] font-bold text-slate-400">רצף מרבי 🔥</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-center col-span-2 sm:col-span-1">
+            <div id="sum-avg-time" class="text-2xl font-black text-indigo-300">0 ש׳</div>
+            <div class="text-[11px] font-bold text-slate-400">ממוצע לשאלה</div>
+          </div>
+        </div>
+
+        <!-- פילוח דיוק לפי קטגוריות -->
+        <div class="mb-7">
+          <h3 class="text-sm font-extrabold text-slate-300 mb-3">פילוח דיוק לפי קטגוריה</h3>
+          <div id="category-breakdown" class="space-y-3 bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4"></div>
+        </div>
+
+        <!-- סקירת טעויות / דילוגים -->
+        <div id="mistakes-section" class="mb-7"></div>
+
+        <!-- לוח שיאים -->
+        <div id="summary-leaderboard" class="mb-7"></div>
+
+        <!-- כפתורי פעולה -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="Game.start()"
+            class="py-3.5 rounded-2xl bg-gradient-to-l from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-base transition">
+            ⚡ סבב בזק נוסף
+          </button>
+          <button type="button" onclick="Game.quitToStart()"
+            class="py-3.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-base transition">
+            חזרה למסך הפתיחה
+          </button>
+        </div>
+
+        <!-- קרדיט קבוע בתחתית השקף האחרון -->
+        <footer class="credit-footer">הוכן על ידי רגינה צ'ולסקי</footer>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- מודאל לוח שיאים -->
+  <div id="lb-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-white flex items-center gap-2"><span>🏆</span> לוח שיאים (Top 8)</h3>
+        <button type="button" onclick="Game.closeLeaderboardModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm">✕</button>
+      </div>
+      <div id="modal-leaderboard-wrap"></div>
+    </div>
+  </div>
+
+  <!-- מודאל אישור לניקוי לוח השיאים -->
+  <div id="clear-lb-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-enter">
+      <div class="text-3xl mb-2">🧹</div>
+      <h3 class="text-lg font-black text-white mb-2">לנקות את לוח השיאים?</h3>
+      <p class="text-xs text-slate-400 mb-5">כל התוצאות השמורות בלוח יימחקו לצמיתות.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="Game.confirmClearLeaderboard()" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm transition">כן, נקה</button>
+        <button type="button" onclick="Game.closeClearLbModal()" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-sm transition">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. פונקציות עזר גלובליות (Hoisted Plain Functions & Exposed on window)
+    // =========================================================================
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function M(expr) {
+      return '<span class="math" dir="ltr">' + expr + '</span>';
+    }
+    function F(num, den) {
+      return '<span class="frac" dir="ltr"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>';
+    }
+    window.escHtml = escHtml;
+    window.M = M;
+    window.F = F;
+
+    // =========================================================================
+    // 2. אפקטי שמע (Web Audio API עטוף ב-try/catch)
+    // =========================================================================
+    var Sound = {
+      muted: false,
+      ctx: null,
+      init: function () {
+        try {
+          if (!this.ctx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+      setMuted: function (m) {
+        this.muted = !!m;
+        var icons = document.querySelectorAll('.mute-icon');
+        for (var i = 0; i < icons.length; i++) {
+          icons[i].textContent = this.muted ? '🔇' : '🔊';
+        }
+        var btn = document.getElementById('sound-toggle-btn');
+        var knob = document.getElementById('sound-toggle-knob');
+        if (btn) btn.className = 'relative w-12 h-7 rounded-full transition-colors p-1 shrink-0 ' + (!this.muted ? 'bg-emerald-500' : 'bg-slate-600');
+        if (knob) knob.style.transform = !this.muted ? 'translateX(0px)' : 'translateX(-20px)';
+      },
+      toggle: function () {
+        this.setMuted(!this.muted);
+        if (window.Game) {
+          Game.store.muted = this.muted;
+          Game.saveStore();
+        }
+        if (!this.muted) this.tone(560, 0.06, 'sine', 0.05, 0);
+      },
+      tone: function (freq, dur, type, gainVal, delay) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          var now = this.ctx.currentTime + (delay || 0);
+          var osc = this.ctx.createOscillator();
+          var gain = this.ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal || 0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.1));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (dur || 0.1) + 0.02);
+        } catch (e) {}
+      },
+      click: function () { this.tone(460, 0.04, 'sine', 0.04, 0); },
+      tick: function () { this.tone(920, 0.035, 'square', 0.022, 0); },
+      bonus: function () {
+        this.tone(659.25, 0.08, 'triangle', 0.07, 0);
+        this.tone(987.77, 0.14, 'triangle', 0.08, 0.06);
+      },
+      lifeline: function () {
+        this.tone(587.33, 0.08, 'triangle', 0.06, 0);
+        this.tone(880, 0.12, 'triangle', 0.06, 0.06);
+      },
+      correct: function (streak) {
+        var boost = Math.min(Math.max(0, (streak || 1) - 1), 6) * 32;
+        this.tone(523.25 + boost, 0.08, 'triangle', 0.075, 0);
+        this.tone(783.99 + boost, 0.14, 'triangle', 0.085, 0.06);
+      },
+      wrong: function () {
+        this.tone(210, 0.14, 'sawtooth', 0.045, 0);
+        this.tone(160, 0.2, 'sawtooth', 0.045, 0.08);
+      },
+      gameOver: function () {
+        this.tone(523.25, 0.14, 'triangle', 0.075, 0);
+        this.tone(659.25, 0.14, 'triangle', 0.075, 0.1);
+        this.tone(783.99, 0.16, 'triangle', 0.08, 0.2);
+        this.tone(1046.5, 0.3, 'triangle', 0.09, 0.3);
+      }
+    };
+    window.Sound = Sound;
+
+    // =========================================================================
+    // 3. מאגר 20 השאלות המאומתות (אפס התחלקות, אפס אינדוקציה חזקה)
+    // =========================================================================
+    var QUESTIONS = [
+      {
+        id: 1, category: 'בסיס ומבנה', difficulty: 'קל',
+        question: 'מהו תפקידו של "בדיקת הבסיס" (למשל ' + M('n = 1') + ') בהוכחה באינדוקציה?',
+        options: [
+          'לוודא שאבן הדומינו הראשונה אכן נופלת — שהטענה נכונה לערך ההתחלתי',
+          'להוכיח שהטענה נכונה לשלושת הערכים הראשונים ברצף',
+          'להראות שהמעבר מ-' + M('k') + ' ל-' + M('k + 1') + ' תקין אלגברית',
+          'להחליף את הצורך בהנחת האינדוקציה'
+        ],
+        correct: 0,
+        explanation: 'בדיקת הבסיס מפילה את אבן הדומינו הראשונה ומתחילה את תגובת השרשרת.'
+      },
+      {
+        id: 2, category: 'בסיס ומבנה', difficulty: 'קל',
+        question: 'כדי להוכיח את הזהות ' + M('1 + 2 + … + n = ' + F('n(n + 1)', '2')) + ' לכל ' + M('n ≥ 1') + ', מה מניחים בהנחת האינדוקציה?',
+        options: [
+          'ש-' + M('1 + 2 + … + k = ' + F('k(k + 1)', '2')) + ' עבור ' + M('k ≥ 1') + ' כלשהו',
+          'ש-' + M('1 + 2 + … + n = ' + F('n(n + 1)', '2')) + ' לכל ' + M('n') + ' טבעי',
+          'ש-' + M('1 + 2 + … + (k + 1) = ' + F('(k + 1)(k + 2)', '2')),
+          'ש-' + M('k(k + 1)') + ' הוא תמיד מספר זוגי'
+        ],
+        correct: 0,
+        explanation: 'בהנחת האינדוקציה מניחים שהטענה מתקיימת עבור ' + M('k') + ' כלשהו כדי להוכיח אותה עבור ' + M('k + 1') + '.'
+      },
+      {
+        id: 3, category: 'אישור זהויות', difficulty: 'קל',
+        question: 'כשמוכיחים את הזהות ' + M('1 + 3 + 5 + … + (2n − 1) = n<sup>2</sup>') + ', איזה איבר מוסיפים לשני האגפים במעבר מ-' + M('n = k') + ' ל-' + M('n = k + 1') + '?',
+        options: [
+          M('2k + 1'),
+          M('2k − 1'),
+          M('2k + 2'),
+          M('k + 1')
+        ],
+        correct: 0,
+        explanation: 'הצבת ' + M('n = k + 1') + ' באיבר הכללי נותנת ' + M('2(k + 1) − 1 = 2k + 1') + '.'
+      },
+      {
+        id: 4, category: 'אישור זהויות', difficulty: 'קל',
+        question: 'בהוכחת הזהות ' + M('2 + 4 + 6 + … + 2n = n(n + 1)') + ', מהי בדיקת הבסיס הנכונה עבור ' + M('n = 1') + '?',
+        options: [
+          'שמאל: ' + M('2') + ', ימין: ' + M('1 · (1 + 1) = 2') + ' — מתקיים!',
+          'שמאל: ' + M('2 + 4 = 6') + ', ימין: ' + M('2 · 3 = 6'),
+          'שמאל: ' + M('1') + ', ימין: ' + M('1 · 2 = 2'),
+          'שמאל: ' + M('0') + ', ימין: ' + M('0 · 1 = 0')
+        ],
+        correct: 0,
+        explanation: 'עבור ' + M('n = 1') + ' הסכום כולל רק את האיבר ' + M('2') + ', ואגף ימין הוא ' + M('1 · 2 = 2') + '.'
+      },
+      {
+        id: 5, category: 'בסיס ומבנה', difficulty: 'קל',
+        question: 'אם הוכחת צעד האינדוקציה (' + M('k ⇒ k + 1') + ') תקינה, אבל הבסיס נבדק ואומת רק עבור ' + M('n = 5') + ', מה ניתן להסיק בוודאות?',
+        options: [
+          'הטענה נכונה לכל ' + M('n ≥ 5') + ' (לגבי ' + M('1, 2, 3, 4') + ' לא הוכחנו)',
+          'הטענה נכונה לכל ' + M('n ≥ 1'),
+          'ההוכחה פסולה לחלוטין כי לא התחילה ב-' + M('n = 1'),
+          'הטענה נכונה רק עבור ' + M('n = 5') + ' ו-' + M('n = 6')
+        ],
+        correct: 0,
+        explanation: 'שרשרת הדומינו מתחילה ליפול מהאבן שנבדקה בבסיס — כלומר לכל ' + M('n ≥ 5') + '.'
+      },
+      {
+        id: 6, category: 'אישור זהויות', difficulty: 'בינוני',
+        question: 'בהוכחת הזהות ' + M('1 + 2 + 4 + … + 2<sup>n−1</sup> = 2<sup>n</sup> − 1') + ', מוסיפים ' + M('2<sup>k</sup>') + ' לאגף שמאל ומתקבל ' + M('(2<sup>k</sup> − 1) + 2<sup>k</sup>') + '. למה זה שווה?',
+        options: [
+          M('2<sup>k+1</sup> − 1'),
+          M('4<sup>k</sup> − 1'),
+          M('2<sup>k</sup> + 1'),
+          M('2<sup>k+1</sup> − 2')
+        ],
+        correct: 0,
+        explanation: 'מתקיים ' + M('2<sup>k</sup> + 2<sup>k</sup> = 2 · 2<sup>k</sup> = 2<sup>k+1</sup>') + ', ולכן מתקבל ' + M('2<sup>k+1</sup> − 1') + '.'
+      },
+      {
+        id: 7, category: 'זיהוי כשלים', difficulty: 'בינוני',
+        question: 'תלמיד מנסה להוכיח ' + M('1 + 2 + … + n = ' + F('(2n + 1)<sup>2</sup>', '8')) + ' — צעד האינדוקציה שלו תקין אלגברית, אך הוא דילג על בדיקת הבסיס. מדוע הטענה שגויה?',
+        options: [
+          'עבור ' + M('n = 1') + ': אגף שמאל הוא ' + M('1') + ' ואגף ימין הוא ' + M(F('9', '8')) + ' — השרשרת מעולם לא התחילה',
+          'כי בשבר מותר לחלק רק ב-' + M('2') + ' ולא ב-' + M('8'),
+          'כי בנוסחה אסור להעלות ' + M('2n + 1') + ' בריבוע',
+          'כי צעד האינדוקציה שגוי עבור ' + M('k = 2')
+        ],
+        correct: 0,
+        explanation: 'ללא שלב בסיס תקין, צעד האינדוקציה אינו מוכיח שהטענה מתקיימת אפילו ל-' + M('n = 1') + '.'
+      },
+      {
+        id: 8, category: 'אישור זהויות', difficulty: 'בינוני',
+        question: 'בהוכחת זהות סכום הריבועים ' + M('1<sup>2</sup> + 2<sup>2</sup> + … + n<sup>2</sup> = ' + F('n(n + 1)(2n + 1)', '6')) + ', מה מתקבל מיד אחרי הצבת הנחת האינדוקציה עבור ' + M('n = k + 1') + '?',
+        options: [
+          M(F('k(k + 1)(2k + 1)', '6') + ' + (k + 1)<sup>2</sup>'),
+          M(F('k(k + 1)(2k + 1)', '6') + ' + (2k + 1)<sup>2</sup>'),
+          M(F('(k + 1)(k + 2)(2k + 3)', '6') + ' + k<sup>2</sup>'),
+          M(F('k(k + 1)(2k + 1) + k<sup>2</sup>', '6'))
+        ],
+        correct: 0,
+        explanation: 'מחליפים את סכום ' + M('k') + ' הריבועים הראשונים לפי ההנחה ומוסיפים את האיבר ה-' + M('(k + 1)') + ' שהוא ' + M('(k + 1)<sup>2</sup>') + '.'
+      },
+      {
+        id: 9, category: 'אי-שוויונות', difficulty: 'בינוני',
+        question: 'עבור אילו מספרים טבעיים ' + M('n') + ' מתקיים האי-שוויון ' + M('2<sup>n</sup> &gt; n<sup>2</sup>') + '?',
+        options: [
+          'לכל ' + M('n ≥ 5') + ' (וגם עבור ' + M('n = 1') + ')',
+          'לכל ' + M('n ≥ 1'),
+          'לכל ' + M('n ≥ 3'),
+          'לכל ' + M('n ≥ 4')
+        ],
+        correct: 0,
+        explanation: 'ב-' + M('n = 2, 3, 4') + ' האי-שוויון אינו מתקיים, ורק מ-' + M('n = 5') + ' (' + M('32 &gt; 25') + ') הוא מתקיים ברצף.'
+      },
+      {
+        id: 10, category: 'אישור זהויות', difficulty: 'מתקדם',
+        question: 'בהוכחת הזהות הטלסקופית ' + M(F('1', '1 · 2') + ' + ' + F('1', '2 · 3') + ' + … + ' + F('1', 'n(n + 1)') + ' = ' + F('n', 'n + 1')) + ', מה מקבלים אחרי הצבת ההנחה ל-' + M('n = k + 1') + ' ומכנה משותף?',
+        options: [
+          M(F('k<sup>2</sup> + 2k + 1', '(k + 1)(k + 2)') + ' = ' + F('(k + 1)<sup>2</sup>', '(k + 1)(k + 2)') + ' = ' + F('k + 1', 'k + 2')),
+          M(F('k<sup>2</sup> + k + 1', '(k + 1)(k + 2)') + ' = ' + F('k + 1', 'k + 2')),
+          M(F('k + 1', '(k + 1)(k + 2)') + ' = ' + F('1', 'k + 2')),
+          M(F('k<sup>2</sup> + 2k + 2', '(k + 1)(k + 2)') + ' = ' + F('k + 2', 'k + 1'))
+        ],
+        correct: 0,
+        explanation: 'לאחר הרחבה ב-' + M('(k + 2)') + ' מקבלים מונה ' + M('(k + 1)<sup>2</sup>') + ' ומצמצמים בגורם ' + M('(k + 1)') + '.'
+      },
+      {
+        id: 11, category: 'אישור זהויות', difficulty: 'בינוני',
+        question: 'בהוכחת הזהות ' + M('1 · 2 + 2 · 3 + … + n(n + 1) = ' + F('n(n + 1)(n + 2)', '3')) + ', איזה איבר מוסיפים לאגף ימין של ההנחה במעבר מ-' + M('k') + ' ל-' + M('k + 1') + '?',
+        options: [
+          M('(k + 1)(k + 2)'),
+          M('k(k + 1)'),
+          M('(k + 1)<sup>2</sup>'),
+          M('(k + 2)(k + 3)')
+        ],
+        correct: 0,
+        explanation: 'הצבת ' + M('n = k + 1') + ' באיבר הכללי ' + M('n(n + 1)') + ' נותנת ' + M('(k + 1)(k + 2)') + '.'
+      },
+      {
+        id: 12, category: 'זיהוי כשלים', difficulty: 'בינוני',
+        question: 'מהו הכשל המדויק בהוכחת פרדוקס פוליה ("כל ' + M('n') + ' סוסים באותו צבע")?',
+        options: [
+          'במעבר מ-' + M('k = 1') + ' ל-' + M('k + 1 = 2') + ' אין סוס משותף (חופף) בין שתי התת-קבוצות',
+          'בדיקת הבסיס עבור ' + M('n = 1') + ' שגויה לוגית',
+          'אי אפשר להשתמש באינדוקציה על עצמים שאינם מספרים',
+          'ההוכחה נכשלת רק החל מ-' + M('k = 10')
+        ],
+        correct: 0,
+        explanation: 'בקבוצה של שני סוסים אין איבר חופף שיקשר בין צבע הסוס הראשון לצבע הסוס השני.'
+      },
+      {
+        id: 13, category: 'אישור זהויות', difficulty: 'בינוני',
+        question: 'בהוכחת זהות סכום השלישיות ' + M('1<sup>3</sup> + 2<sup>3</sup> + … + n<sup>3</sup> = (' + F('n(n + 1)', '2') + ')<sup>2</sup>') + ', מהו השלב האלגברי המרכזי בצעד ל-' + M('k + 1') + '?',
+        options: [
+          'מוציאים גורם משותף ' + M('(k + 1)<sup>2</sup>') + ' ומקבלים ' + M('(' + F('(k + 1)(k + 2)', '2') + ')<sup>2</sup>'),
+          'פותחים את הסכום ל-' + M('n<sup>4</sup>') + ' ומשווים לבסיס',
+          'מוסיפים ' + M('k<sup>3</sup>') + ' לשני אגפי ההנחה',
+          'מחלקים את שני האגפים ב-' + M('4(k + 1)')
+        ],
+        correct: 0,
+        explanation: 'הוצאת ' + M(F('(k + 1)<sup>2</sup>', '4')) + ' משאירה ' + M('k<sup>2</sup> + 4k + 4 = (k + 2)<sup>2</sup>') + '.'
+      },
+      {
+        id: 14, category: 'אישור זהויות', difficulty: 'מתקדם',
+        question: 'בהוכחת הזהות ' + M('1 + 4 + 7 + … + (3n − 2) = ' + F('n(3n − 1)', '2')) + ', איזה פירוק לגורמים מעביר מ-' + M(F('k(3k − 1)', '2') + ' + (3k + 1)') + ' ליעד ' + M(F('(k + 1)(3k + 2)', '2')) + '?',
+        options: [
+          M(F('3k<sup>2</sup> + 5k + 2', '2') + ' = ' + F('(k + 1)(3k + 2)', '2')),
+          M(F('3k<sup>2</sup> + 2k + 1', '2') + ' = ' + F('(k + 1)(3k + 1)', '2')),
+          M(F('3k<sup>2</sup> + 6k + 2', '2') + ' = ' + F('(k + 1)(3k + 2)', '2')),
+          M(F('3k<sup>2</sup> + 5k + 1', '2') + ' = ' + F('(k + 1)(3k + 1)', '2'))
+        ],
+        correct: 0,
+        explanation: 'במכנה משותף ' + M('2') + ' מתקבל ' + M('k(3k − 1) + 2(3k + 1) = 3k<sup>2</sup> + 5k + 2 = (k + 1)(3k + 2)') + '.'
+      },
+      {
+        id: 15, category: 'אי-שוויונות', difficulty: 'מתקדם',
+        question: 'בהוכחת אי-שוויון ברנולי ' + M('(1 + x)<sup>n</sup> ≥ 1 + nx') + ' עבור ' + M('x &gt; −1') + ' ו-' + M('n ≥ 1') + ', מדוע התנאי ' + M('x &gt; −1') + ' חיוני בצעד האינדוקציה?',
+        options: [
+          'כדי ש-' + M('1 + x &gt; 0') + ', ואפשר להכפיל את האי-שוויון בלי להפוך את כיוונו',
+          'כדי שהחזקה ' + M('(1 + x)<sup>k</sup>') + ' תמיד תהיה שלמה',
+          'כדי לבטל את האיבר ' + M('kx<sup>2</sup>') + ' בסוף',
+          'כי עבור ' + M('x &lt; 0') + ' אי אפשר להציב ' + M('n = 1')
+        ],
+        correct: 0,
+        explanation: 'רק הכפלה במספר חיובי (' + M('1 + x &gt; 0') + ') משמרת את כיוון אי-השוויון ' + M('≥') + '.'
+      },
+      {
+        id: 16, category: 'אישור זהויות', difficulty: 'בינוני',
+        question: 'בהוכחת הזהות ' + M('1 · 1! + 2 · 2! + … + n · n! = (n + 1)! − 1') + ', מה מוסיפים להנחה בצעד ל-' + M('k + 1') + ' ואיך זה מתפישט?',
+        options: [
+          M('(k + 1) · (k + 1)!') + ', ואז ' + M('(k + 1)!(1 + k + 1) − 1 = (k + 2)! − 1'),
+          M('k · k!') + ', ואז ' + M('k!(k + 1) − 1 = (k + 1)! − 1'),
+          M('(k + 2)!') + ', ואז ' + M('(k + 2)! + (k + 1)! − 1'),
+          M('(k + 1)!') + ', ואז ' + M('2 · (k + 1)! − 1')
+        ],
+        correct: 0,
+        explanation: 'הוצאת גורם משותף ' + M('(k + 1)!') + ' מכפילה אותו ב-' + M('(k + 2)') + ' ונותנת ' + M('(k + 2)! − 1') + '.'
+      },
+      {
+        id: 17, category: 'אישור זהויות', difficulty: 'קל',
+        question: 'בהוכחת זהות הסדרה ההנדסית ' + M('1 + r + r<sup>2</sup> + … + r<sup>n</sup> = ' + F('r<sup>n+1</sup> − 1', 'r − 1')) + ' (' + M('r ≠ 1') + '), מהי בדיקת הבסיס עבור ' + M('n = 0') + '?',
+        options: [
+          'שמאל: ' + M('r<sup>0</sup> = 1') + ', ימין: ' + M(F('r − 1', 'r − 1') + ' = 1') + ' — מתקיים!',
+          'שמאל: ' + M('0') + ', ימין: ' + M('0'),
+          'שמאל: ' + M('1 + r') + ', ימין: ' + M('r + 1'),
+          'שמאל: ' + M('r') + ', ימין: ' + M(F('r<sup>2</sup> − 1', 'r − 1'))
+        ],
+        correct: 0,
+        explanation: 'עבור ' + M('n = 0') + ' יש איבר בודד ' + M('r<sup>0</sup> = 1') + ', ושני האגפים שווים בדיוק ל-' + M('1') + '.'
+      },
+      {
+        id: 18, category: 'אישור זהויות', difficulty: 'מתקדם',
+        question: 'בהוכחת הזהות ' + M(F('1', '1 · 3') + ' + ' + F('1', '3 · 5') + ' + … + ' + F('1', '(2n − 1)(2n + 1)') + ' = ' + F('n', '2n + 1')) + ', מה מתקבל אחרי הוספת ' + M(F('1', '(2k + 1)(2k + 3)')) + ' להנחה ' + M(F('k', '2k + 1')) + '?',
+        options: [
+          M(F('2k<sup>2</sup> + 3k + 1', '(2k + 1)(2k + 3)') + ' = ' + F('(2k + 1)(k + 1)', '(2k + 1)(2k + 3)') + ' = ' + F('k + 1', '2k + 3')),
+          M(F('2k<sup>2</sup> + 2k + 1', '(2k + 1)(2k + 3)') + ' = ' + F('k + 1', '2k + 3')),
+          M(F('2k + 1', '(2k + 1)(2k + 3)') + ' = ' + F('1', '2k + 3')),
+          M(F('2k<sup>2</sup> + 3k + 2', '(2k + 1)(2k + 3)') + ' = ' + F('k + 2', '2k + 3'))
+        ],
+        correct: 0,
+        explanation: 'לאחר הרחבה ב-' + M('(2k + 3)') + ' מתפרק המונה ל-' + M('(2k + 1)(k + 1)') + ' ומצטמצם ב-' + M('(2k + 1)') + '.'
+      },
+      {
+        id: 19, category: 'זיהוי כשלים', difficulty: 'מתקדם',
+        question: 'תלמיד הוכיח ' + M('1 + 2 + … + n = ' + F('n(n + 1)', '2')) + ' כך: "נניח ש-' + M('1 + … + (k + 1) = ' + F('(k + 1)(k + 2)', '2')) + ', נחסיר ' + M('k + 1') + ' משני האגפים ונקבל ' + M('1 + … + k = ' + F('k(k + 1)', '2')) + ', משל!" מה הפגם?',
+        options: [
+          'הוא הניח את מה שצריך להוכיח (טיעון מעגלי) במקום לצאת מהנחת האינדוקציה אל היעד',
+          'אסור להחסיר ' + M('k + 1') + ' מאגף שמאל של משוואה',
+          'הוכחה לאחור פסולה גם אם משתמשים בסימני גרירה דו-כיווניים ' + M('⇔'),
+          'השבר ' + M(F('(k + 1)(k + 2)', '2')) + ' אינו שלם'
+        ],
+        correct: 0,
+        explanation: 'בצעד האינדוקציה חובה לצאת מהנחה על ' + M('k') + ' ולהגיע ל-' + M('k + 1') + ', לא להניח את היעד עצמו.'
+      },
+      {
+        id: 20, category: 'אי-שוויונות', difficulty: 'מתקדם',
+        question: 'בהוכחת האי-שוויון ' + M('n! &gt; 2<sup>n</sup>') + ' לכל ' + M('n ≥ 4') + ', מהו המעבר המרכזי בצעד מ-' + M('k') + ' ל-' + M('k + 1') + '?',
+        options: [
+          M('(k + 1)! = (k + 1) · k! &gt; (k + 1) · 2<sup>k</sup> &gt; 2 · 2<sup>k</sup> = 2<sup>k+1</sup>') + ' (כי ' + M('k + 1 &gt; 2') + ')',
+          M('(k + 1)! = k! + (k + 1) &gt; 2<sup>k</sup> + 2<sup>k</sup> = 2<sup>k+1</sup>'),
+          M('(k + 1)! = (k + 1) · k! &gt; k · 2<sup>k</sup> = 2<sup>k+1</sup>'),
+          M('(k + 1)! = 2 · k! &gt; 2 · 2<sup>k</sup> = 2<sup>k+1</sup>')
+        ],
+        correct: 0,
+        explanation: 'מאחר ש-' + M('k ≥ 4') + ' מתקיים ' + M('k + 1 ≥ 5 &gt; 2') + ', ולכן ' + M('(k + 1) · 2<sup>k</sup> &gt; 2 · 2<sup>k</sup> = 2<sup>k+1</sup>') + '.'
+      }
+    ];
+
+    var STORE_KEY = 'induction_trivia_blitz_v1';
+    var LETTERS = ['א', 'ב', 'ג', 'ד'];
+    var DIFF_CLASSES = {
+      'קל': 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300',
+      'בינוני': 'bg-amber-500/15 border border-amber-400/40 text-amber-300',
+      'מתקדם': 'bg-rose-500/15 border border-rose-400/40 text-rose-300'
+    };
+
+    function shuffleArr(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // 4. קונפטי (Canvas API)
+    // =========================================================================
+    var Confetti = {
+      raf: null,
+      stop: function () {
+        if (this.raf) cancelAnimationFrame(this.raf);
+        this.raf = null;
+        var canvas = document.getElementById('confetti-canvas');
+        if (canvas) {
+          var ctx = canvas.getContext('2d');
+          if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add('hidden');
+        }
+      },
+      start: function () {
+        try {
+          this.stop();
+          var canvas = document.getElementById('confetti-canvas');
+          if (!canvas) return;
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          canvas.classList.remove('hidden');
+          var ctx = canvas.getContext('2d');
+          var colors = ['#f59e0b', '#fb923c', '#22d3ee', '#10b981', '#fb7185'];
+          var pieces = [];
+          for (var i = 0; i < 85; i++) {
+            pieces.push({
+              x: Math.random() * canvas.width,
+              y: -20 - Math.random() * 200,
+              w: 6 + Math.random() * 7,
+              h: 9 + Math.random() * 9,
+              vy: 2.3 + Math.random() * 3.5,
+              vx: (Math.random() - 0.5) * 2.4,
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 0.14,
+              color: colors[i % colors.length]
+            });
+          }
+          var startTime = Date.now();
+          var self = this;
+          function frame() {
+            var elapsed = Date.now() - startTime;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var active = 0;
+            for (var i = 0; i < pieces.length; i++) {
+              var p = pieces[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.rot += p.vr;
+              if (p.y < canvas.height + 30) active++;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.globalAlpha = elapsed > 2600 ? Math.max(0, 1 - (elapsed - 2600) / 1000) : 1;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+            if (active > 0 && elapsed < 3600) self.raf = requestAnimationFrame(frame);
+            else self.stop();
+          }
+          this.raf = requestAnimationFrame(frame);
+        } catch (e) {}
+      }
+    };
+
+    // =========================================================================
+    // 5. מנוע משחק הבזק (Game)
+    // =========================================================================
+    var Game = {
+      store: {
+        playerName: '',
+        leaderboard: [],
+        muted: false
+      },
+      diffFilter: 'all',
+      streakBonusEnabled: true,
+      BLITZ_SECS: 60,
+
+      active: false,
+      timeLeft: 60,
+      blitzTimerInt: null,
+      advanceTimeout: null,
+      roundStartMs: 0,
+
+      pool: [],
+      deck: [],
+      currentQ: null,
+      currentOptions: [],
+      answered: false,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      correctCount: 0,
+      answeredCount: 0,
+      catStats: {},
+      mistakes: [],
+      lifelines: { f5050: true, time: true, skip: true },
+      lastRunId: null,
+
+      getDisplayName: function () {
+        var clean = String(this.store.playerName || '').trim();
+        return clean || 'שחקן/ית';
+      },
+
+      loadStore: function () {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              this.store.playerName = typeof parsed.playerName === 'string' ? parsed.playerName : '';
+              this.store.leaderboard = Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [];
+              this.store.muted = !!parsed.muted;
+            }
+          }
+        } catch (e) {}
+        Sound.setMuted(this.store.muted);
+        this.syncStartUI();
+      },
+
+      saveStore: function () {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(this.store));
+        } catch (e) {}
+      },
+
+      syncStartUI: function () {
+        var input = document.getElementById('player-name-input');
+        var clearBtn = document.getElementById('clear-name-btn');
+        if (input && input.value !== this.store.playerName) {
+          input.value = this.store.playerName;
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !String(this.store.playerName || '').trim().length);
+        }
+        var hudName = document.getElementById('hud-player-name');
+        if (hudName) hudName.textContent = this.getDisplayName();
+        this.renderLeaderboard('start-leaderboard-wrap', false);
+      },
+
+      setPlayerName: function (val) {
+        this.store.playerName = String(val || '').slice(0, 24);
+        this.saveStore();
+        var clearBtn = document.getElementById('clear-name-btn');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !this.store.playerName.trim().length);
+        var hudName = document.getElementById('hud-player-name');
+        if (hudName) hudName.textContent = this.getDisplayName();
+      },
+
+      clearPlayerName: function () {
+        Sound.click();
+        this.store.playerName = '';
+        this.saveStore();
+        var input = document.getElementById('player-name-input');
+        if (input) { input.value = ''; input.focus(); }
+        this.syncStartUI();
+      },
+
+      setDiffFilter: function (val) {
+        Sound.click();
+        this.diffFilter = val;
+        var pills = document.querySelectorAll('.diff-pill');
+        for (var i = 0; i < pills.length; i++) {
+          var d = pills[i].getAttribute('data-diff');
+          if (d === val) {
+            pills[i].className = 'diff-pill py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition bg-amber-500/20 border-amber-400 text-amber-200';
+          } else {
+            pills[i].className = 'diff-pill py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
+          }
+        }
+      },
+
+      toggleStreakBonus: function () {
+        Sound.click();
+        this.streakBonusEnabled = !this.streakBonusEnabled;
+        var btn = document.getElementById('bonus-toggle-btn');
+        var knob = document.getElementById('bonus-toggle-knob');
+        if (btn) btn.className = 'relative w-12 h-7 rounded-full transition-colors p-1 shrink-0 ' + (this.streakBonusEnabled ? 'bg-emerald-500' : 'bg-slate-600');
+        if (knob) knob.style.transform = this.streakBonusEnabled ? 'translateX(0px)' : 'translateX(-20px)';
+      },
+
+      showScreen: function (name) {
+        var ids = ['start', 'game', 'summary'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById('screen-' + ids[i]);
+          if (el) el.classList.toggle('hidden', ids[i] !== name);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      clearTimers: function () {
+        if (this.blitzTimerInt) { clearInterval(this.blitzTimerInt); this.blitzTimerInt = null; }
+        if (this.advanceTimeout) { clearTimeout(this.advanceTimeout); this.advanceTimeout = null; }
+      },
+
+      spawnBonusPop: function (label) {
+        var layer = document.getElementById('bonus-pop-layer');
+        if (!layer) return;
+        var el = document.createElement('div');
+        el.className = 'animate-bonus-pop px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow-lg whitespace-nowrap';
+        el.textContent = label;
+        layer.appendChild(el);
+        setTimeout(function () { el.remove(); }, 1100);
+      },
+
+      updateClockUI: function () {
+        var clockEl = document.getElementById('blitz-clock');
+        var wrap = document.getElementById('blitz-clock-wrap');
+        var bar = document.getElementById('blitz-timer-bar');
+        if (clockEl) clockEl.textContent = Math.max(0, this.timeLeft);
+        var pct = Math.max(0, Math.min(100, (this.timeLeft / this.BLITZ_SECS) * 100));
+        if (bar) bar.style.width = pct + '%';
+
+        if (this.timeLeft <= 10) {
+          if (wrap) wrap.className = 'px-5 py-1.5 rounded-2xl bg-rose-950/90 border-2 border-rose-500 text-rose-300 font-black text-2xl sm:text-3xl tracking-tight tabular-nums min-w-[100px] text-center clock-danger';
+          if (bar) bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        } else if (this.timeLeft <= 20) {
+          if (wrap) wrap.className = 'px-5 py-1.5 rounded-2xl bg-amber-950/80 border-2 border-amber-400 text-amber-300 font-black text-2xl sm:text-3xl tracking-tight tabular-nums min-w-[100px] text-center';
+          if (bar) bar.className = 'h-full bg-gradient-to-l from-amber-400 to-orange-500 rounded-full transition-all duration-300';
+        } else {
+          if (wrap) wrap.className = 'px-5 py-1.5 rounded-2xl bg-slate-950 border-2 border-cyan-400/70 text-cyan-300 font-black text-2xl sm:text-3xl tracking-tight tabular-nums min-w-[100px] text-center';
+          if (bar) bar.className = 'h-full bg-gradient-to-l from-cyan-400 via-amber-400 to-orange-500 rounded-full transition-all duration-300';
+        }
+      },
+
+      updateHUD: function () {
+        document.getElementById('hud-score').textContent = this.score;
+        document.getElementById('hud-answered').textContent = this.answeredCount;
+        var st = document.getElementById('hud-streak');
+        var stVal = document.getElementById('hud-streak-val');
+        if (this.streak >= 2) {
+          st.classList.remove('hidden');
+          st.classList.add('inline-flex');
+          stVal.textContent = 'x' + this.streak;
+          if (this.streak >= 3) {
+            st.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/30 border border-amber-400 text-amber-200 text-xs font-black shadow-[0_0_12px_rgba(245,158,11,0.5)]';
+          } else {
+            st.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/60 text-orange-300 text-xs font-black';
+          }
+        } else {
+          st.classList.add('hidden');
+          st.classList.remove('inline-flex');
+        }
+      },
+
+      updateLifelines: function () {
+        document.getElementById('ll-5050').disabled = !this.lifelines.f5050 || this.answered;
+        document.getElementById('ll-time').disabled = !this.lifelines.time || !this.active;
+        document.getElementById('ll-skip').disabled = !this.lifelines.skip || this.answered;
+      },
+
+      drawNextQuestion: function () {
+        if (this.deck.length === 0) {
+          this.deck = shuffleArr(this.pool);
+        }
+        return this.deck.pop();
+      },
+
+      start: function () {
+        Sound.click();
+        Confetti.stop();
+        this.clearTimers();
+
+        var input = document.getElementById('player-name-input');
+        if (input) {
+          this.setPlayerName(input.value);
+          input.blur();
+        }
+
+        if (this.diffFilter === 'all') {
+          this.pool = QUESTIONS.slice();
+        } else {
+          this.pool = QUESTIONS.filter(function (q) { return q.difficulty === Game.diffFilter; });
+          if (this.pool.length === 0) this.pool = QUESTIONS.slice();
+        }
+        this.deck = shuffleArr(this.pool);
+
+        this.active = true;
+        this.timeLeft = this.BLITZ_SECS;
+        this.roundStartMs = Date.now();
+        this.score = 0;
+        this.streak = 0;
+        this.maxStreak = 0;
+        this.correctCount = 0;
+        this.answeredCount = 0;
+        this.catStats = {};
+        this.mistakes = [];
+        this.lifelines = { f5050: true, time: true, skip: true };
+
+        document.getElementById('hud-player-name').textContent = this.getDisplayName();
+        this.showScreen('game');
+        this.updateClockUI();
+        this.updateHUD();
+        this.showQuestion();
+
+        this.blitzTimerInt = setInterval(function () {
+          if (!Game.active) return;
+          Game.timeLeft -= 1;
+          Game.updateClockUI();
+          if (Game.timeLeft <= 10 && Game.timeLeft > 0) Sound.tick();
+          if (Game.timeLeft <= 0) {
+            Game.endGame();
+          }
+        }, 1000);
+      },
+
+      quitToStart: function () {
+        Sound.click();
+        Confetti.stop();
+        this.active = false;
+        this.clearTimers();
+        this.syncStartUI();
+        this.showScreen('start');
+      },
+
+      showQuestion: function () {
+        if (!this.active) return;
+        this.currentQ = this.drawNextQuestion();
+        this.answered = false;
+
+        var card = document.getElementById('question-card');
+        card.classList.remove('animate-enter');
+        void card.offsetWidth;
+        card.classList.add('animate-enter');
+
+        document.getElementById('q-category-badge').textContent = this.currentQ.category;
+        var db = document.getElementById('q-diff-badge');
+        db.textContent = this.currentQ.difficulty;
+        db.className = 'px-3 py-1 rounded-full text-xs font-extrabold ' + (DIFF_CLASSES[this.currentQ.difficulty] || DIFF_CLASSES['קל']);
+        document.getElementById('q-bank-id-badge').textContent = 'שאלה ' + this.currentQ.id;
+        document.getElementById('q-text').innerHTML = this.currentQ.question;
+
+        var fb = document.getElementById('feedback-bar');
+        fb.classList.add('hidden');
+
+        var rawOpts = [];
+        for (var i = 0; i < this.currentQ.options.length; i++) {
+          rawOpts.push({ text: this.currentQ.options[i], isCorrect: i === this.currentQ.correct });
+        }
+        this.currentOptions = shuffleArr(rawOpts);
+
+        var html = '';
+        for (var j = 0; j < this.currentOptions.length; j++) {
+          html +=
+            '<button type="button" data-idx="' + j + '" onclick="Game.answer(' + j + ')" ' +
+              'class="opt-btn group text-right p-4 rounded-2xl border-2 border-slate-700 bg-slate-800/75 hover:border-amber-400 hover:bg-slate-800 transition flex items-start gap-3">' +
+              '<span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-600 group-hover:border-amber-400 group-hover:text-amber-300 font-black text-sm flex items-center justify-center shrink-0 transition">' +
+                LETTERS[j] +
+              '</span>' +
+              '<span class="flex-1 text-sm sm:text-base font-bold text-slate-100 leading-snug pt-0.5">' +
+                this.currentOptions[j].text +
+              '</span>' +
+              '<span class="hidden sm:inline text-[10px] font-bold text-slate-500 border border-slate-700 rounded px-1.5 py-0.5 mt-1">' + (j + 1) + '</span>' +
+            '</button>';
+        }
+        document.getElementById('options-grid').innerHTML = html;
+        this.updateLifelines();
+      },
+
+      use5050: function () {
+        if (!this.active || !this.lifelines.f5050 || this.answered) return;
+        this.lifelines.f5050 = false;
+        Sound.lifeline();
+        var wrongs = [];
+        for (var i = 0; i < this.currentOptions.length; i++) {
+          if (!this.currentOptions[i].isCorrect) wrongs.push(i);
+        }
+        wrongs = shuffleArr(wrongs).slice(0, 2);
+        for (var j = 0; j < wrongs.length; j++) {
+          var btn = document.querySelector('.opt-btn[data-idx="' + wrongs[j] + '"]');
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-25', 'pointer-events-none', 'grayscale');
+          }
+        }
+        this.updateLifelines();
+      },
+
+      useExtraTime: function () {
+        if (!this.active || !this.lifelines.time) return;
+        this.lifelines.time = false;
+        Sound.bonus();
+        this.timeLeft += 10;
+        this.spawnBonusPop('+10s');
+        this.updateClockUI();
+        this.updateLifelines();
+      },
+
+      useSkip: function () {
+        if (!this.active || !this.lifelines.skip || this.answered) return;
+        this.lifelines.skip = false;
+        Sound.lifeline();
+        this.mistakes.push({
+          id: this.currentQ.id,
+          category: this.currentQ.category,
+          question: this.currentQ.question,
+          chosen: 'דולג',
+          correct: this.currentQ.options[this.currentQ.correct],
+          explanation: this.currentQ.explanation
+        });
+        this.showQuestion();
+      },
+
+      answer: function (selectedIdx) {
+        if (!this.active || this.answered) return;
+        this.answered = true;
+        this.answeredCount += 1;
+
+        var q = this.currentQ;
+        if (!this.catStats[q.category]) this.catStats[q.category] = { ok: 0, total: 0 };
+        this.catStats[q.category].total += 1;
+
+        var isCorrect = this.currentOptions[selectedIdx] && this.currentOptions[selectedIdx].isCorrect;
+        var btns = document.querySelectorAll('.opt-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var idx = Number(btns[i].getAttribute('data-idx'));
+          btns[i].disabled = true;
+          btns[i].classList.remove('hover:border-amber-400', 'hover:bg-slate-800');
+          if (this.currentOptions[idx].isCorrect) {
+            btns[i].className = 'opt-btn text-right p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 text-white flex items-start gap-3';
+          } else if (idx === selectedIdx && !isCorrect) {
+            btns[i].className = 'opt-btn text-right p-4 rounded-2xl border-2 border-rose-500 bg-rose-500/20 text-white flex items-start gap-3 animate-shake';
+          } else {
+            btns[i].classList.add('opacity-45');
+          }
+        }
+
+        var fb = document.getElementById('feedback-bar');
+        var delayMs = 650;
+
+        if (isCorrect) {
+          this.streak += 1;
+          if (this.streak > this.maxStreak) this.maxStreak = this.streak;
+          this.correctCount += 1;
+          this.catStats[q.category].ok += 1;
+
+          var base = q.difficulty === 'מתקדם' ? 200 : q.difficulty === 'בינוני' ? 150 : 100;
+          var bonusPts = this.streak >= 2 ? Math.min(120, this.streak * 25) : 0;
+          var gained = base + bonusPts;
+          this.score += gained;
+
+          var timePop = '';
+          if (this.streakBonusEnabled && this.streak > 0 && this.streak % 3 === 0) {
+            this.timeLeft += 3;
+            this.spawnBonusPop('+3s');
+            this.updateClockUI();
+            Sound.bonus();
+            timePop = ' • +3 ש׳!';
+          } else {
+            Sound.correct(this.streak);
+          }
+
+          fb.className = 'w-full mt-4 p-3.5 rounded-2xl border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 text-right font-extrabold text-sm sm:text-base transition cursor-pointer animate-enter';
+          fb.innerHTML = '✓ +' + gained + ' נק׳' + (this.streak >= 2 ? ' • 🔥 רצף ×' + this.streak : '') + timePop;
+          delayMs = 650;
+        } else {
+          this.streak = 0;
+          this.mistakes.push({
+            id: q.id,
+            category: q.category,
+            question: q.question,
+            chosen: this.currentOptions[selectedIdx] ? this.currentOptions[selectedIdx].text : '—',
+            correct: q.options[q.correct],
+            explanation: q.explanation
+          });
+          Sound.wrong();
+          fb.className = 'w-full mt-4 p-3.5 rounded-2xl border border-rose-400/60 bg-rose-500/15 text-rose-200 text-right font-bold text-xs sm:text-sm transition cursor-pointer animate-enter';
+          fb.innerHTML = '✗ ' + q.explanation + ' <span class="opacity-70 text-[11px] font-extrabold">(לחץ להמשך מהיר)</span>';
+          delayMs = 1150;
+        }
+
+        fb.classList.remove('hidden');
+        this.updateHUD();
+        this.updateLifelines();
+
+        if (this.advanceTimeout) clearTimeout(this.advanceTimeout);
+        this.advanceTimeout = setTimeout(function () {
+          if (Game.active) Game.showQuestion();
+        }, delayMs);
+      },
+
+      advanceNow: function () {
+        if (!this.active || !this.answered) return;
+        if (this.advanceTimeout) { clearTimeout(this.advanceTimeout); this.advanceTimeout = null; }
+        this.showQuestion();
+      },
+
+      endGame: function () {
+        if (!this.active) return;
+        this.active = false;
+        this.clearTimers();
+        Sound.gameOver();
+
+        var elapsedSecs = Math.max(1, Math.round((Date.now() - this.roundStartMs) / 1000));
+        var avgTime = this.answeredCount > 0 ? (elapsedSecs / this.answeredCount).toFixed(1) : '0';
+        var acc = this.answeredCount > 0 ? Math.round((this.correctCount / this.answeredCount) * 100) : 0;
+        var name = this.getDisplayName();
+
+        var now = new Date();
+        var dateStr = now.getDate() + '/' + (now.getMonth() + 1);
+        var runId = String(now.getTime()) + '-' + Math.floor(Math.random() * 1000);
+        this.lastRunId = runId;
+
+        if (this.answeredCount > 0) {
+          var lb = this.store.leaderboard.slice();
+          lb.push({
+            id: runId,
+            name: name,
+            score: this.score,
+            correct: this.correctCount,
+            answered: this.answeredCount,
+            accuracy: acc,
+            date: dateStr
+          });
+          lb.sort(function (a, b) {
+            return (b.score - a.score) || (b.accuracy - a.accuracy);
+          });
+          this.store.leaderboard = lb.slice(0, 8);
+          this.saveStore();
+        }
+
+        var rank = 'בדרך למהירות האור';
+        var emoji = '⚡';
+        if (this.score >= 1600) { rank = 'ברק אינדוקציה'; emoji = '👑'; }
+        else if (this.score >= 1000) { rank = 'אלוף/ת הבזק'; emoji = '🏆'; }
+        else if (this.score >= 550) { rank = 'מאיץ/ת הוכחות'; emoji = '🔥'; }
+
+        document.getElementById('summary-emoji').textContent = emoji;
+        document.getElementById('summary-greeting').textContent = 'כל הכבוד, ' + name + '! סיימת את סבב הבזק!';
+        document.getElementById('summary-rank').textContent = rank;
+        document.getElementById('sum-score').textContent = this.score;
+        document.getElementById('sum-correct').textContent = this.correctCount + ' / ' + this.answeredCount;
+        document.getElementById('sum-accuracy').textContent = acc + '%';
+        document.getElementById('sum-streak').textContent = this.maxStreak;
+        document.getElementById('sum-avg-time').textContent = avgTime + ' ש׳';
+
+        // פילוח קטגוריות
+        var cbHtml = '';
+        var cats = Object.keys(this.catStats);
+        if (cats.length === 0) {
+          cbHtml = '<div class="text-xs text-slate-400">לא נענו שאלות בסבב זה.</div>';
+        } else {
+          for (var i = 0; i < cats.length; i++) {
+            var cat = cats[i];
+            var st = this.catStats[cat];
+            var pct = Math.round((st.ok / st.total) * 100);
+            var barCls = pct >= 80 ? 'bg-emerald-400' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+            cbHtml +=
+              '<div>' +
+                '<div class="flex items-center justify-between text-xs font-bold mb-1">' +
+                  '<span class="text-slate-200">' + escHtml(cat) + '</span>' +
+                  '<span class="text-slate-400">' + st.ok + '/' + st.total + ' (' + pct + '%)</span>' +
+                '</div>' +
+                '<div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">' +
+                  '<div class="h-full ' + barCls + ' rounded-full transition-all duration-700" style="width:' + pct + '%"></div>' +
+                '</div>' +
+              '</div>';
+          }
+        }
+        document.getElementById('category-breakdown').innerHTML = cbHtml;
+
+        // סקירת טעויות / דילוגים
+        var ms = document.getElementById('mistakes-section');
+        if (this.mistakes.length === 0 && this.correctCount > 0) {
+          ms.innerHTML =
+            '<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-center text-emerald-300 font-black text-sm sm:text-base">' +
+              '🎉 אפס טעויות ודילוגים! דיוק של 100%!' +
+            '</div>';
+        } else if (this.mistakes.length === 0) {
+          ms.innerHTML = '';
+        } else {
+          var mHtml = '<h3 class="text-sm font-extrabold text-rose-300 mb-3">סקירת שאלות שטעית בהן / דולגו (' + this.mistakes.length + ')</h3><div class="space-y-3 max-h-80 overflow-y-auto pr-1">';
+          for (var j = 0; j < this.mistakes.length; j++) {
+            var m = this.mistakes[j];
+            mHtml +=
+              '<div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 text-right">' +
+                '<div class="text-[11px] font-extrabold text-amber-300 mb-1">שאלה ' + m.id + ' • ' + escHtml(m.category) + '</div>' +
+                '<div class="text-sm font-bold text-white mb-2">' + m.question + '</div>' +
+                '<div class="text-xs font-bold text-rose-300 mb-1">✗ תשובתך: ' + m.chosen + '</div>' +
+                '<div class="text-xs font-bold text-emerald-300 mb-1.5">✓ התשובה הנכונה: ' + m.correct + '</div>' +
+                '<div class="text-xs text-slate-300 leading-relaxed">' + m.explanation + '</div>' +
+              '</div>';
+          }
+          mHtml += '</div>';
+          ms.innerHTML = mHtml;
+        }
+
+        this.renderLeaderboard('summary-leaderboard', true);
+        this.showScreen('summary');
+
+        if (acc >= 60 || this.correctCount >= 6) {
+          Confetti.start();
+        }
+      },
+
+      renderLeaderboard: function (containerId, highlightCurrent) {
+        var wrap = document.getElementById(containerId);
+        if (!wrap) return;
+        var list = this.store.leaderboard || [];
+        var headerHtml =
+          '<div class="flex items-center justify-between mb-2.5">' +
+            '<h3 class="text-sm font-extrabold text-slate-200 flex items-center gap-1.5"><span>🏆</span> לוח שיאים (Top 8)</h3>' +
+            (list.length > 0
+              ? '<button type="button" onclick="Game.openClearLbModal()" class="text-[11px] font-bold text-slate-400 hover:text-rose-300 transition">נקה לוח שיאים</button>'
+              : '') +
+          '</div>';
+
+        if (list.length === 0) {
+          wrap.innerHTML = headerHtml + '<div class="p-4 rounded-2xl bg-slate-900/50 border border-slate-700/70 text-center text-xs text-slate-400 font-bold">עדיין אין שיאים שמורים. שחקו כדי להיכנס ללוח!</div>';
+          return;
+        }
+
+        var medals = ['🥇', '🥈', '🥉'];
+        var rowsHtml = '<div class="space-y-1.5">';
+        for (var i = 0; i < list.length; i++) {
+          var row = list[i];
+          var isCur = highlightCurrent && this.lastRunId && row.id === this.lastRunId;
+          var badge = medals[i] || '<span class="text-xs text-slate-400 font-black">' + (i + 1) + '</span>';
+          rowsHtml +=
+            '<div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm ' +
+              (isCur ? 'bg-amber-500/20 border-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.3)] text-white' : 'bg-slate-800/65 border-slate-700/70 text-slate-200') +
+            '">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<span class="w-6 text-center shrink-0">' + badge + '</span>' +
+                '<div class="min-w-0">' +
+                  '<div class="font-extrabold truncate">' + escHtml(row.name || 'שחקן/ית') + (isCur ? ' <span class="text-[10px] text-amber-300">(עכשיו)</span>' : '') + '</div>' +
+                  '<div class="text-[10px] text-slate-400 font-semibold">' + (row.correct || 0) + '/' + (row.answered || 0) + ' • ' + escHtml(row.date || '') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-3 shrink-0">' +
+                '<span class="text-[11px] font-bold text-emerald-300">' + row.accuracy + '%</span>' +
+                '<span class="font-black text-amber-400 min-w-[44px] text-left">' + row.score + '</span>' +
+              '</div>' +
+            '</div>';
+        }
+        rowsHtml += '</div>';
+        wrap.innerHTML = headerHtml + rowsHtml;
+      },
+
+      openLeaderboardModal: function () {
+        Sound.click();
+        this.renderLeaderboard('modal-leaderboard-wrap', false);
+        document.getElementById('lb-modal').classList.remove('hidden');
+      },
+      closeLeaderboardModal: function () {
+        document.getElementById('lb-modal').classList.add('hidden');
+      },
+      openClearLbModal: function () {
+        Sound.click();
+        document.getElementById('clear-lb-modal').classList.remove('hidden');
+      },
+      closeClearLbModal: function () {
+        document.getElementById('clear-lb-modal').classList.add('hidden');
+      },
+      confirmClearLeaderboard: function () {
+        Sound.click();
+        this.store.leaderboard = [];
+        this.lastRunId = null;
+        this.saveStore();
+        this.closeClearLbModal();
+        this.renderLeaderboard('start-leaderboard-wrap', false);
+        this.renderLeaderboard('summary-leaderboard', false);
+        this.renderLeaderboard('modal-leaderboard-wrap', false);
+      }
+    };
+    window.Game = Game;
+
+    // =========================================================================
+    // 6. אתחול בטוח (מוגן מכפילות מאזינים)
+    // =========================================================================
+    var blitzInitialized = false;
+    function initTriviaApp() {
+      if (blitzInitialized) return;
+      blitzInitialized = true;
+      try {
+        var nameInput = document.getElementById('player-name-input');
+        if (nameInput) {
+          nameInput.addEventListener('input', function (e) {
+            Game.setPlayerName(e.target.value);
+          });
+          nameInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              nameInput.blur();
+            }
+          });
+        }
+
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            Game.closeLeaderboardModal();
+            Game.closeClearLbModal();
+            return;
+          }
+          var active = document.activeElement;
+          var tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          var gameScreen = document.getElementById('screen-game');
+          if (!gameScreen || gameScreen.classList.contains('hidden')) return;
+
+          if (!Game.answered && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4')) {
+            var idx = Number(e.key) - 1;
+            var btn = document.querySelector('.opt-btn[data-idx="' + idx + '"]');
+            if (btn && !btn.disabled) Game.answer(idx);
+          } else if (Game.answered && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            Game.advanceNow();
+          }
+        });
+
+        Game.loadStore();
+      } catch (e) {}
+    }
+
+    if (document.readyState !== 'loading') {
+      initTriviaApp();
+    } else {
+      document.addEventListener('DOMContentLoaded', initTriviaApp);
+    }
+  </script>
+</body>
+</html>
